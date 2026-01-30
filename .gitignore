@@ -1,0 +1,53 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+.expo-shared/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build outputs
+android/.gradle/
+android/app/build/
+android/build/
+build/
+.gradle/
+local.properties
+
+ios/build/
+ios/Pods/
+
+# Kotlin / Java
+.kotlin/
+
+# signing files
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# Metro
+.metro-health-check*
+
+# debug logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# macOS
+.DS_Store
+
+# env files
+.env*.local
+.env
+
+# TypeScript
+*.tsbuildinfo
+
+# examples
+app-example
