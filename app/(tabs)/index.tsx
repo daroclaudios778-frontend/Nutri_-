@@ -1,6 +1,9 @@
+import NutritionDonutChart from "@/components/NutritionDonutChart";
+import ScannerModal from "@/components/ScannerModal";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Dimensions,
   Modal,
@@ -10,13 +13,9 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  ActivityIndicator,
 } from "react-native";
 
 const { width } = Dimensions.get("window");
-import ScannerModal from "@/components/ScannerModal";
-import NutritionDonutChart from "@/components/NutritionDonutChart";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
@@ -27,7 +26,12 @@ export default function HomeScreen() {
   const [showScanner, setShowScanner] = useState(false);
   const [showNutrition, setShowNutrition] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
-  const [nutrition, setNutrition] = useState<{ calories: number; protein: number; carbs: number; fat: number } | null>(null);
+  const [nutrition, setNutrition] = useState<{
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+  } | null>(null);
   const [lastBarcode, setLastBarcode] = useState<string | null>(null);
 
   const macros = [
@@ -88,24 +92,33 @@ export default function HomeScreen() {
   const fetchNutritionByBarcode = async (code: string) => {
     setIsFetching(true);
     try {
-      const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json`);
+      const res = await fetch(
+        `https://world.openfoodfacts.org/api/v2/product/${code}.json`,
+      );
       const json = await res.json();
       const product = json?.product;
       if (!product) {
-        Alert.alert("No encontrado", "No se encontró información para este código de barras.");
+        Alert.alert(
+          "No encontrado",
+          "No se encontró información para este código de barras.",
+        );
         setNutrition(null);
         setShowNutrition(false);
         return;
       }
       const nutr = product.nutriments || {};
-      const calories = Number(nutr["energy-kcal_100g"]) || Number(nutr["energy-kcal"]) || 0;
+      const calories =
+        Number(nutr["energy-kcal_100g"]) || Number(nutr["energy-kcal"]) || 0;
       const protein = Number(nutr["proteins_100g"]) || 0;
       const carbs = Number(nutr["carbohydrates_100g"]) || 0;
       const fat = Number(nutr["fat_100g"]) || 0;
       setNutrition({ calories, protein, carbs, fat });
       setShowNutrition(true);
     } catch (e) {
-      Alert.alert("Error", "Ocurrió un error obteniendo información nutricional.");
+      Alert.alert(
+        "Error",
+        "Ocurrió un error obteniendo información nutricional.",
+      );
     } finally {
       setIsFetching(false);
     }
@@ -127,12 +140,7 @@ export default function HomeScreen() {
               <Text style={styles.profileInitial}>N</Text>
             </View>
             <View style={styles.titleContainer}>
-              <Text
-                style={[
-                  styles.appTitle,
-                  { color: "#1DB854" },
-                ]}
-              >
+              <Text style={[styles.appTitle, { color: "#1DB854" }]}>
                 Nutri+
               </Text>
               <Text
@@ -149,7 +157,10 @@ export default function HomeScreen() {
             <TouchableOpacity style={styles.iconButton}>
               <Text style={styles.icon}>🔔</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconButton} onPress={() => setShowCalendar(true)}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => setShowCalendar(true)}
+            >
               <Text style={styles.icon}>📅</Text>
             </TouchableOpacity>
           </View>
@@ -254,8 +265,6 @@ export default function HomeScreen() {
             ))}
           </View>
         </View>
-
-
 
         {/* Stats Grid */}
         <View style={styles.statsGrid}>
@@ -440,34 +449,6 @@ export default function HomeScreen() {
             <Text style={styles.barcodeIcon}>📱</Text>
           </TouchableOpacity>
         </View>
-
-        {/* Bottom Navigation */}
-        <View style={[styles.bottomNav, { backgroundColor: "#1DB854" }]}>
-          <TouchableOpacity style={styles.navItem}>
-            <Text style={styles.navIcon}>📊</Text>
-            <Text style={styles.navLabel}>Inicio</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem}>
-            <Text style={styles.navIcon}>📔</Text>
-            <Text style={styles.navLabel}>Diario</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem} onPress={() => setShowScanner(true)}>
-            <MaterialCommunityIcons name="barcode-scan" size={24} color="#FFFFFF" />
-            <Text style={styles.navLabel}>Escanear</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem}>
-            <Text style={styles.navIcon}>📰</Text>
-            <Text style={styles.navLabel}>Noticias</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem}>
-            <Text style={styles.navIcon}>📋</Text>
-            <Text style={styles.navLabel}>Planes</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.navItem}>
-            <Text style={styles.navIcon}>⋯</Text>
-            <Text style={styles.navLabel}>Más</Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
 
       {/* Calendar Modal */}
@@ -622,23 +603,82 @@ export default function HomeScreen() {
         onRequestClose={() => setShowNutrition(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.calendarContainer, { backgroundColor: isDark ? "#1A1A1A" : "#FFFFFF" }]}>
+          <View
+            style={[
+              styles.calendarContainer,
+              { backgroundColor: isDark ? "#1A1A1A" : "#FFFFFF" },
+            ]}
+          >
             {isFetching ? (
               <View style={{ padding: 20, alignItems: "center" }}>
                 <ActivityIndicator size="large" color="#1DB854" />
-                <Text style={{ marginTop: 12, color: isDark ? "#FFFFFF" : "#000000" }}>Buscando información nutricional...</Text>
+                <Text
+                  style={{
+                    marginTop: 12,
+                    color: isDark ? "#FFFFFF" : "#000000",
+                  }}
+                >
+                  Buscando información nutricional...
+                </Text>
               </View>
             ) : nutrition ? (
               <View>
-                <Text style={[styles.calendarMonthYear, { textAlign: "center", marginBottom: 12, color: isDark ? "#FFFFFF" : "#000000" }]}>Resultado del escaneo{lastBarcode ? ` (${lastBarcode})` : ""}</Text>
-                <NutritionDonutChart calories={nutrition.calories} protein={nutrition.protein} carbs={nutrition.carbs} fat={nutrition.fat} />
+                <Text
+                  style={[
+                    styles.calendarMonthYear,
+                    {
+                      textAlign: "center",
+                      marginBottom: 12,
+                      color: isDark ? "#FFFFFF" : "#000000",
+                    },
+                  ]}
+                >
+                  Resultado del escaneo{lastBarcode ? ` (${lastBarcode})` : ""}
+                </Text>
+                <NutritionDonutChart
+                  calories={nutrition.calories}
+                  protein={nutrition.protein}
+                  carbs={nutrition.carbs}
+                  fat={nutrition.fat}
+                />
                 <View style={{ marginTop: 12 }}>
-                  <Text style={{ color: isDark ? "#FFFFFF" : "#000000", marginBottom: 4 }}>Calorías: {Math.round(nutrition.calories)} kcal</Text>
-                  <Text style={{ color: isDark ? "#FFFFFF" : "#000000", marginBottom: 4 }}>Proteínas: {nutrition.protein} g</Text>
-                  <Text style={{ color: isDark ? "#FFFFFF" : "#000000", marginBottom: 4 }}>Carbohidratos: {nutrition.carbs} g</Text>
-                  <Text style={{ color: isDark ? "#FFFFFF" : "#000000", marginBottom: 8 }}>Grasas: {nutrition.fat} g</Text>
+                  <Text
+                    style={{
+                      color: isDark ? "#FFFFFF" : "#000000",
+                      marginBottom: 4,
+                    }}
+                  >
+                    Calorías: {Math.round(nutrition.calories)} kcal
+                  </Text>
+                  <Text
+                    style={{
+                      color: isDark ? "#FFFFFF" : "#000000",
+                      marginBottom: 4,
+                    }}
+                  >
+                    Proteínas: {nutrition.protein} g
+                  </Text>
+                  <Text
+                    style={{
+                      color: isDark ? "#FFFFFF" : "#000000",
+                      marginBottom: 4,
+                    }}
+                  >
+                    Carbohidratos: {nutrition.carbs} g
+                  </Text>
+                  <Text
+                    style={{
+                      color: isDark ? "#FFFFFF" : "#000000",
+                      marginBottom: 8,
+                    }}
+                  >
+                    Grasas: {nutrition.fat} g
+                  </Text>
                 </View>
-                <TouchableOpacity style={styles.closeCalendarButton} onPress={() => setShowNutrition(false)}>
+                <TouchableOpacity
+                  style={styles.closeCalendarButton}
+                  onPress={() => setShowNutrition(false)}
+                >
                   <Text style={styles.closeCalendarText}>Cerrar</Text>
                 </TouchableOpacity>
               </View>
@@ -653,7 +693,6 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingBottom: 100,
   },
   header: {
     flexDirection: "row",
@@ -696,7 +735,7 @@ const styles = StyleSheet.create({
   appTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1DB854",
+    color: "#20c75b",
   },
   premium: {
     fontSize: 10,
